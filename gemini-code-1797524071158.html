@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickShare — Premium Session File Transfer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: #0f172a;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .brand span {
+      color: #f8fafc;
+    }
+
+    .account-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .initials-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid #7dd3fc;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .initials-badge:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+
+    .account-popover {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 260px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 100;
+      display: none;
+    }
+
+    .account-popover.open {
+      display: block;
+    }
+
+    .popover-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+
+    .popover-row {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .popover-label {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .popover-value {
+      color: #f1f5f9;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .btn-logout {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #dc2626;
+    }
+
+    /* Main Content */
+    .body-content {
+      padding: 28px 24px;
+    }
+
+    /* Auth Section */
+    .auth-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: #0f172a;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hint-text {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Dashboard Section */
+    .hidden {
+      display: none !important;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0f172a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+    }
+
+    .badges-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-pill {
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .pay-pill {
+      background: #065f46;
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .upload-zone {
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      padding: 32px 20px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.55);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 24px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .upload-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .upload-subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .btn-upload {
+      padding: 10px 20px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-upload:hover {
+      background: #7dd3fc;
+    }
+
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-buy {
+      padding: 7px 14px;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-buy:hover {
+      background: #059669;
+    }
+
+    .file-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .file-info {
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-download {
+      padding: 7px 14px;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-download:hover {
+      background: #059669;
+    }
+
+    .btn-delete {
+      padding: 7px 12px;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: #ef4444;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px;
+      color: #64748b;
+      font-size: 0.92rem;
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 10px;
+      border: 1px dashed #334155;
+    }
+
+    /* Buy Credits Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .payment-details {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .pay-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .pay-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pay-label {
+      color: #94a3b8;
+    }
+
+    .pay-value {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: #475569;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-left: 4px solid #38bdf8;
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1100;
+      max-width: 340px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header">
+      <div class="brand">Quick<span>Share</span></div>
+      <div id="accountArea" class="account-area hidden">
+        <div id="initialsBadge" class="initials-badge" title="View Account Details"></div>
+        <div id="accountPopover" class="account-popover">
+          <div class="popover-title">Account Details</div>
+          <div class="popover-row">
+            <span class="popover-label">Full Name</span>
+            <span id="displayUserName" class="popover-value"></span>
+          </div>
+          <div class="popover-row">
+            <span class="popover-label">Session Room ID</span>
+            <span id="displaySessionId" class="popover-value"></span>
+          </div>
+          <div class="popover-row">
+            <span class="popover-label">Credits Left</span>
+            <span id="displayUserCredits" class="popover-value"></span>
+          </div>
+          <button id="logoutBtn" type="button" class="btn-logout">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="body-content">
+      <!-- Authentication View -->
+      <div id="authSection">
+        <div class="auth-tabs">
+          <button id="loginTabBtn" type="button" class="tab-btn active">Log In</button>
+          <button id="signupTabBtn" type="button" class="tab-btn">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group">
+            <label for="fullNameInput">Full Name</label>
+            <input
+              type="text"
+              id="fullNameInput"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="passwordInput">Password</label>
+            <input
+              type="password"
+              id="passwordInput"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <button id="authSubmitBtn" type="submit" class="btn-primary">Log In</button>
+        </form>
+
+        <p class="hint-text">
+          Paid-only access: 1 file credit = 1 PKR via EasyPaisa / JazzCash. No free credits on signup.
+        </p>
+      </div>
+
+      <!-- File Transfer Dashboard -->
+      <div id="dashboardSection" class="hidden">
+        <div class="status-bar">
+          <div>Welcome back, <strong id="welcomeName"></strong></div>
+          <div class="badges-group">
+            <span id="fileCountBadge" class="file-pill">0 / 5 Active Files</span>
+            <span id="fileQuotaBadge" class="pay-pill">Credits: 0</span>
+          </div>
+        </div>
+
+        <div id="uploadZone" class="upload-zone">
+          <div class="upload-title">Upload Files to Transfer</div>
+          <div class="upload-subtitle">
+            Drag and drop files here or click below. Maximum 5 active files are held at a time (oldest file auto-deletes when full).<br />
+            Every file transfer costs 1 credit (1 PKR). Buy credits first to upload.
+          </div>
+          <button id="browseBtn" type="button" class="btn-upload">Select File to Upload</button>
+          <input type="file" id="fileInput" class="hidden" multiple />
+        </div>
+
+        <div class="section-heading">
+          <span>Transferred Files</span>
+          <button id="openPayModalBtn" type="button" class="btn-buy">Buy File Credits</button>
+        </div>
+
+        <ul id="fileList" class="file-list"></ul>
+        <div id="emptyState" class="empty-state">
+          No files uploaded yet. Buy file credits and upload a file above to get started.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buy Credits Modal -->
+  <div id="payModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-title">Buy File Credits</div>
+      <div class="modal-desc">
+        Send payment via EasyPaisa or JazzCash (1 PKR = 1 File Credit), enter the amount sent, and upload your transaction screenshot for verification.
+      </div>
+
+      <div class="payment-details">
+        <div class="pay-row">
+          <span class="pay-label">EasyPaisa / JazzCash</span>
+          <span class="pay-value">0300-1234567</span>
+        </div>
+        <div class="pay-row">
+          <span class="pay-label">Account Title</span>
+          <span class="pay-value">QuickShare Services</span>
+        </div>
+        <div class="pay-row">
+          <span class="pay-label">Rate</span>
+          <span class="pay-value">1 PKR / File Credit</span>
+        </div>
+      </div>
+
+      <form id="payForm">
+        <div class="form-group">
+          <label for="amountInput">Amount Paid (PKR)</label>
+          <input
+            type="number"
+            id="amountInput"
+            min="1"
+            step="1"
+            value="10"
+            placeholder="e.g., 10"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="screenshotInput">Upload Transaction Screenshot (JPG/PNG)</label>
+          <input type="file" id="screenshotInput" accept="image/*" required />
+        </div>
+        <button id="paySubmitBtn" type="submit" class="btn-primary">Submit Screenshot for Approval</button>
+      </form>
+
+      <button id="closePayModalBtn" type="button" class="btn-close">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        SUPABASE_URL: 'https://jububfkahvnlowtbiwmc.supabase.co',
+        SUPABASE_KEY: 'sb_publishable_ow9Tb70ayZXzGFzjL-1ncg_hSfRoak5',
+        STORAGE_BUCKET: 'quickshare-files',
+        DRIVE_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi5oH6nv94AgjnQ5stDOf6HQho6Fcey_3m-m8I8IX946NBA0-c-lbiPHag7_3ygVQfYA/exec',
+        MAX_PARALLEL_FILES: 5,
+        MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024
+      };
+
+      const STORAGE_KEYS = {
+        CURRENT_USER: 'qs_current_user'
+      };
+
+      let authMode = 'login';
+      let currentSessionFiles = [];
+
+      // DOM Elements
+      const authSection = document.getElementById('authSection');
+      const dashboardSection = document.getElementById('dashboardSection');
+      const accountArea = document.getElementById('accountArea');
+      const initialsBadge = document.getElementById('initialsBadge');
+      const accountPopover = document.getElementById('accountPopover');
+      const displayUserName = document.getElementById('displayUserName');
+      const displaySessionId = document.getElementById('displaySessionId');
+      const displayUserCredits = document.getElementById('displayUserCredits');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const loginTabBtn = document.getElementById('loginTabBtn');
+      const signupTabBtn = document.getElementById('signupTabBtn');
+      const authForm = document.getElementById('authForm');
+      const fullNameInput = document.getElementById('fullNameInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+      const welcomeName = document.getElementById('welcomeName');
+      const fileCountBadge = document.getElementById('fileCountBadge');
+      const fileQuotaBadge = document.getElementById('fileQuotaBadge');
+      const uploadZone = document.getElementById('uploadZone');
+      const browseBtn = document.getElementById('browseBtn');
+      const fileInput = document.getElementById('fileInput');
+      const fileList = document.getElementById('fileList');
+      const emptyState = document.getElementById('emptyState');
+
+      const openPayModalBtn = document.getElementById('openPayModalBtn');
+      const closePayModalBtn = document.getElementById('closePayModalBtn');
+      const payModal = document.getElementById('payModal');
+      const payForm = document.getElementById('payForm');
+      const paySubmitBtn = document.getElementById('paySubmitBtn');
+      const amountInput = document.getElementById('amountInput');
+      const screenshotInput = document.getElementById('screenshotInput');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 3500);
+      }
+
+      async function makeSessionId(name, password) {
+        const raw = name.trim().toLowerCase() + ':' + password;
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+        return Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('')
+          .slice(0, 16);
+      }
+
+      function getInitials(fullName) {
+        const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'U';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function getCurrentUser() {
+        try {
+          return JSON.parse(sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+        } catch {
+          return null;
+        }
+      }
+
+      function setCurrentUser(user) {
+        if (user) sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+        else sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      function sbHeaders(extra = {}) {
+        return Object.assign(
+          {
+            apikey: CONFIG.SUPABASE_KEY,
+            Authorization: 'Bearer ' + CONFIG.SUPABASE_KEY
+          },
+          extra
+        );
+      }
+
+      async function fetchSessionRow(sessionId) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/sessions?session_id=eq.${encodeURIComponent(sessionId)}&select=*`;
+        const res = await fetch(url, { headers: sbHeaders() });
+        if (!res.ok) throw new Error('Failed to query session');
+        const rows = await res.json();
+        return rows[0] || null;
+      }
+
+      async function createSessionRow(sessionId, userName, credits = 0) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/sessions`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: sbHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation'
+          }),
+          body: JSON.stringify({
+            session_id: sessionId,
+            user_name: userName,
+            credits
+          })
+        });
+        if (!res.ok) throw new Error('Failed to create session');
+        const rows = await res.json();
+        return rows[0];
+      }
+
+      async function updateSessionCredits(sessionId, credits) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/sessions?session_id=eq.${encodeURIComponent(sessionId)}`;
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: sbHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation'
+          }),
+          body: JSON.stringify({
+            credits,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error('Failed to update credits');
+        const rows = await res.json();
+        return rows[0];
+      }
+
+      async function fetchSessionFiles(sessionId) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/files?session_id=eq.${encodeURIComponent(sessionId)}&order=created_at.asc`;
+        const res = await fetch(url, { headers: sbHeaders() });
+        if (!res.ok) throw new Error('Failed to load files');
+        return await res.json();
+      }
+
+      async function uploadFileToStorage(storagePath, file) {
+        const url = `${CONFIG.SUPABASE_URL}/storage/v1/object/${CONFIG.STORAGE_BUCKET}/${storagePath}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: sbHeaders({
+            'Content-Type': file.type || 'application/octet-stream',
+            'x-upsert': 'true'
+          }),
+          body: file
+        });
+        if (!res.ok) throw new Error('Storage upload failed');
+        return `${CONFIG.SUPABASE_URL}/storage/v1/object/public/${CONFIG.STORAGE_BUCKET}/${storagePath}`;
+      }
+
+      async function deleteFileFromStorage(storagePath) {
+        const url = `${CONFIG.SUPABASE_URL}/storage/v1/object/${CONFIG.STORAGE_BUCKET}/${storagePath}`;
+        await fetch(url, {
+          method: 'DELETE',
+          headers: sbHeaders()
+        }).catch(() => {});
+      }
+
+      async function insertFileRecord(record) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/files`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: sbHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation'
+          }),
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Failed to save file record');
+        const rows = await res.json();
+        return rows[0];
+      }
+
+      async function deleteFileRecord(id) {
+        const url = `${CONFIG.SUPABASE_URL}/rest/v1/files?id=eq.${encodeURIComponent(id)}`;
+        const res = await fetch(url, {
+          method: 'DELETE',
+          headers: sbHeaders()
+        });
+        if (!res.ok) throw new Error('Failed to delete file record');
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function mirrorToDrive(file, sessionId, uploadedBy) {
+        if (!CONFIG.DRIVE_SCRIPT_URL) return;
+        try {
+          const base64 = await fileToBase64(file);
+          if (!base64) return;
+          await fetch(CONFIG.DRIVE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sessionId,
+              uploadedBy,
+              fileName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              base64
+            })
+          });
+        } catch (err) {
+          console.warn('Drive mirror skipped:', err);
+        }
+      }
+
+      function switchAuthMode(mode) {
+        authMode = mode;
+        loginTabBtn.classList.toggle('active', mode === 'login');
+        signupTabBtn.classList.toggle('active', mode === 'signup');
+        authSubmitBtn.textContent = mode === 'login' ? 'Log In' : 'Create Account';
+      }
+
+      loginTabBtn.addEventListener('click', () => switchAuthMode('login'));
+      signupTabBtn.addEventListener('click', () => switchAuthMode('signup'));
+
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = fullNameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!name || !password) {
+          showToast('Please enter both your full name and password.');
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        try {
+          const sessionId = await makeSessionId(name, password);
+          let row = await fetchSessionRow(sessionId);
+
+          if (authMode === 'signup') {
+            if (row) {
+              showToast('Room already exists. Logging you in...');
+            } else {
+              row = await createSessionRow(sessionId, name, 0);
+              showToast('Room created with 0 credits. Buy credits to transfer files.');
+            }
+          } else {
+            if (!row) {
+              showToast('Room not found. Please sign up first.');
+              switchAuthMode('signup');
+              return;
+            }
+            showToast('Signed in successfully!');
+          }
+
+          const userObj = {
+            name: row.user_name || name,
+            sessionId: row.session_id,
+            transactionQuota: Number(row.credits) || 0
+          };
+          setCurrentUser(userObj);
+          await renderApp();
+        } catch (err) {
+          console.error(err);
+          showToast('Connection error with Supabase. Check tables & keys.');
+        } finally {
+          authSubmitBtn.disabled = false;
+        }
+      });
+
+      initialsBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        accountPopover.classList.toggle('open');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!accountArea.contains(e.target)) {
+          accountPopover.classList.remove('open');
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        setCurrentUser(null);
+        currentSessionFiles = [];
+        accountPopover.classList.remove('open');
+        authForm.reset();
+        showToast('You have been signed out.');
+        renderApp();
+      });
+
+      // File Upload Logic
+      browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      uploadZone.addEventListener('click', () => fileInput.click());
+
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+
+      uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleFiles(e.target.files);
+          fileInput.value = '';
+        }
+      });
+
+      function syncQuotaUI(credits) {
+        const user = getCurrentUser();
+        if (user) {
+          user.transactionQuota = credits;
+          setCurrentUser(user);
+        }
+        fileQuotaBadge.textContent = 'Credits: ' + credits;
+        displayUserCredits.textContent = credits;
+      }
+
+      async function handleFiles(selectedFiles) {
+        const currentUser = getCurrentUser();
+        if (!currentUser) return;
+
+        for (const file of Array.from(selectedFiles)) {
+          try {
+            const latestSession = await fetchSessionRow(currentUser.sessionId);
+            const credits = latestSession ? Number(latestSession.credits) || 0 : 0;
+            syncQuotaUI(credits);
+
+            if (credits <= 0) {
+              showToast('No credits left! Click "Buy File Credits" (1 PKR / file).');
+              payModal.classList.add('open');
+              return;
+            }
+
+            if (file.size > CONFIG.MAX_FILE_SIZE_BYTES) {
+              showToast('"' + file.name + '" is too large. Max size is 10 MB.');
+              continue;
+            }
+
+            showToast('Uploading "' + file.name + '"...');
+
+            let files = await fetchSessionFiles(currentUser.sessionId);
+            let autoDeletedName = null;
+
+            if (files.length >= CONFIG.MAX_PARALLEL_FILES) {
+              const oldest = files[0];
+              autoDeletedName = oldest ? oldest.file_name : null;
+              if (oldest) {
+                await deleteFileFromStorage(oldest.storage_path);
+                await deleteFileRecord(oldest.id);
+              }
+            }
+
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const storagePath = `${currentUser.sessionId}/${Date.now()}_${safeName}`;
+            const publicUrl = await uploadFileToStorage(storagePath, file);
+
+            await insertFileRecord({
+              session_id: currentUser.sessionId,
+              file_name: file.name,
+              file_size: file.size,
+              mime_type: file.type || 'application/octet-stream',
+              storage_path: storagePath,
+              public_url: publicUrl,
+              uploaded_by: currentUser.name
+            });
+
+            mirrorToDrive(file, currentUser.sessionId, currentUser.name);
+
+            const nextCredits = Math.max(0, credits - 1);
+            await updateSessionCredits(currentUser.sessionId, nextCredits);
+            syncQuotaUI(nextCredits);
+
+            currentSessionFiles = await fetchSessionFiles(currentUser.sessionId);
+            renderFileList();
+
+            if (autoDeletedName) {
+              showToast('Uploaded "' + file.name + '" (1 credit used). Oldest "' + autoDeletedName + '" auto-deleted.');
+            } else {
+              showToast('Uploaded "' + file.name + '" (1 credit used). Credits left: ' + nextCredits);
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Upload failed for "' + file.name + '". Check bucket & SQL.');
+          }
+        }
+      }
+
+      function renderFileList() {
+        const files = currentSessionFiles || [];
+        fileCountBadge.textContent = files.length + ' / ' + CONFIG.MAX_PARALLEL_FILES + ' Active Files';
+        fileList.innerHTML = '';
+
+        if (files.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        [...files].reverse().forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'file-item';
+
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'file-info';
+
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'file-name';
+          nameDiv.textContent = item.file_name;
+
+          const timeStr = item.created_at
+            ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : '';
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'file-meta';
+          metaDiv.textContent = formatBytes(item.file_size) + ' • Uploaded by ' + item.uploaded_by + (timeStr ? ' at ' + timeStr : '');
+
+          infoDiv.appendChild(nameDiv);
+          infoDiv.appendChild(metaDiv);
+
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'file-actions';
+
+          const downloadBtn = document.createElement('button');
+          downloadBtn.type = 'button';
+          downloadBtn.className = 'btn-download';
+          downloadBtn.textContent = 'Download';
+          downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = item.public_url;
+            link.download = item.file_name;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Downloading "' + item.file_name + '"...');
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'btn-delete';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.addEventListener('click', async () => {
+            try {
+              await deleteFileFromStorage(item.storage_path);
+              await deleteFileRecord(item.id);
+              const user = getCurrentUser();
+              if (user) {
+                currentSessionFiles = await fetchSessionFiles(user.sessionId);
+                renderFileList();
+              }
+              showToast('Deleted "' + item.file_name + '".');
+            } catch (err) {
+              console.error(err);
+              showToast('Could not delete "' + item.file_name + '".');
+            }
+          });
+
+          actionsDiv.appendChild(downloadBtn);
+          actionsDiv.appendChild(deleteBtn);
+
+          li.appendChild(infoDiv);
+          li.appendChild(actionsDiv);
+          fileList.appendChild(li);
+        });
+      }
+
+      // Buy Credits Modal Handlers
+      openPayModalBtn.addEventListener('click', () => payModal.classList.add('open'));
+
+      closePayModalBtn.addEventListener('click', () => {
+        payModal.classList.remove('open');
+        payForm.reset();
+        amountInput.value = 10;
+      });
+
+      payModal.addEventListener('click', (e) => {
+        if (e.target === payModal) {
+          payModal.classList.remove('open');
+          payForm.reset();
+          amountInput.value = 10;
+        }
+      });
+
+      payForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = screenshotInput.files[0];
+        const amount = parseInt(amountInput.value, 10);
+        const currentUser = getCurrentUser();
+
+        if (!file) {
+          showToast('Please select a payment screenshot.');
+          return;
+        }
+        if (isNaN(amount) || amount < 1) {
+          showToast('Please enter a valid PKR amount (minimum 1).');
+          return;
+        }
+        if (!currentUser) return;
+
+        paySubmitBtn.disabled = true;
+        showToast('Verifying & adding credits...');
+
+        try {
+          await mirrorToDrive(file, currentUser.sessionId, `${currentUser.name}_PAYMENT_${amount}PKR`);
+          const latestSession = await fetchSessionRow(currentUser.sessionId);
+          const currentCredits = latestSession ? Number(latestSession.credits) || 0 : 0;
+          const nextCredits = currentCredits + amount;
+          await updateSessionCredits(currentUser.sessionId, nextCredits);
+          syncQuotaUI(nextCredits);
+
+          payModal.classList.remove('open');
+          payForm.reset();
+          amountInput.value = 10;
+          showToast('Payment approved! +' + amount + ' file credits added.');
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to update credits in Supabase.');
+        } finally {
+          paySubmitBtn.disabled = false;
+        }
+      });
+
+      async function renderApp() {
+        const user = getCurrentUser();
+        if (user) {
+          authSection.classList.add('hidden');
+          dashboardSection.classList.remove('hidden');
+          accountArea.classList.remove('hidden');
+
+          try {
+            const latestRow = await fetchSessionRow(user.sessionId);
+            if (latestRow) {
+              user.name = latestRow.user_name || user.name;
+              user.transactionQuota = Number(latestRow.credits) || 0;
+              setCurrentUser(user);
+            }
+            currentSessionFiles = await fetchSessionFiles(user.sessionId);
+          } catch (err) {
+            console.warn('Initial sync warning:', err);
+          }
+
+          initialsBadge.textContent = getInitials(user.name);
+          displayUserName.textContent = user.name;
+          displaySessionId.textContent = user.sessionId;
+          displayUserCredits.textContent = user.transactionQuota;
+          welcomeName.textContent = user.name;
+          fileQuotaBadge.textContent = 'Credits: ' + user.transactionQuota;
+
+          renderFileList();
+        } else {
+          authSection.classList.remove('hidden');
+          dashboardSection.classList.add('hidden');
+          accountArea.classList.add('hidden');
+        }
+      }
+
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
